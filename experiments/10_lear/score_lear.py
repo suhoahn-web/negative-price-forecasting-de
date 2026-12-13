@@ -129,6 +129,9 @@ def main() -> None:
     point = pd.read_parquet(out_p / f"lear_point{args.suffix}.parquet")
     d, _ = build(load_hourly())
     d.index = d.index.tz_localize(None)
+    # Berlin wall clock repeats 02:00 on the October clock change; keep the first, exactly as
+    # run_lear_benchmark.build_frame does for the LEAR input (A0 revision).
+    d = d[~d.index.duplicated(keep="first")]
     actual = d["price"]
 
     pred = point["lear_ens"]
@@ -165,7 +168,8 @@ def main() -> None:
     lear["mae"] = mae
     lear.to_csv(out_t / f"lear_comparison{args.suffix}.csv", index=False)
 
-    ours = pd.read_csv(out_t / "infoset_comparison.csv")
+    # A0 revision: compare with the headline monthly-refit, 730-day-window setting (Table 8)
+    ours = pd.read_csv(out_t / "infoset_comparison_monthly_w730.csv")
     best_ours = (ours[ours.features == "cal+AR(D-1)+FC"]
                  .groupby(["task", "test_year"])["PR_AUC"].max())
     best_ar = (ours[ours.features == "cal+AR(D-1)"]

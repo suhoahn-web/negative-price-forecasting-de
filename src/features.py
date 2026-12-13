@@ -22,6 +22,9 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RAW = PROJECT_ROOT / "data" / "raw"
 EEG_RUN_H = 4
+# Delivery days, hours, months and years follow the market clock, not UTC
+# (A0, Reviewer 3 comment 4).
+MARKET_TZ = "Europe/Berlin"
 
 
 def load_hourly() -> pd.DataFrame:
@@ -32,7 +35,9 @@ def load_hourly() -> pd.DataFrame:
         s = pd.read_parquet(RAW / f"fc_{pt}.parquet")[f"{pt}_fc"]
         out[f"{pt}_fc"] = s[~s.index.duplicated(keep="first")].resample("h").mean()
     df = pd.DataFrame(out).sort_index()
-    return df[df["price"].notna()]
+    df = df[df["price"].notna()]
+    df.index = df.index.tz_convert(MARKET_TZ)
+    return df
 
 
 def run_lengths(flag: pd.Series) -> pd.Series:
@@ -107,7 +112,8 @@ def build(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         # acceptable for a feature (it is not the target definition)
         d1_max_run=("price", lambda s: float(run_lengths(s < 0).max())),
     )
-    prev.index = prev.index + pd.Timedelta(days=1)  # shift D-1's summary onto day D
+    # calendar offset because Berlin days have 23 or 25 hours at clock changes
+    prev.index = prev.index + pd.DateOffset(days=1)  # shift D-1's summary onto day D
     d = d.join(prev, on="day")
 
     # --- autoregressive features (conservative: D-2 and earlier) ---

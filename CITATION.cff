@@ -1,13 +1,14 @@
 cff-version: 1.2.0
 title: >-
-  Replication package for "Short episodes, asymmetric payoffs: forecasting negative electricity
-  prices and the market premium in Germany"
+  Replication package for 'What do negative-price rules ask of renewable generators? Run-length
+  triggers, information at gate closure, and support design in Germany'
 message: >-
   If you use this software or data, please cite the concept DOI below. It resolves to the latest
   archived release, so it does not go stale as the package is revised; the version DOI of each
   individual release is on the Zenodo page.
 type: software
-version: 1.0.5
+version: 2.0.0
+date-released: 2026-12-13
 authors:
   - given-names: Suho
     family-names: Ahn
@@ -32,11 +33,15 @@ keywords:
   - forecast value
   - rare-event classification
 abstract: >-
-  Code and the archived data vintage reproducing all tables and figures of a study of
-  negative-price episodes in the German day-ahead electricity market. The study measures the
-  duration distribution of those episodes, forecasts the event that suspends the renewable
-  market premium under section 51 of the German Renewable Energy Sources Act, and evaluates
-  the economic value of such a forecast using a cost-loss framework. Classifiers are estimated
-  on a rolling 730-day window and refitted monthly, which is the scheme required by the
-  Giacomini-White test of conditional predictive ability used for inference. Data are public,
-  from the Energy-Charts API operated by Fraunhofer ISE under CC BY 4.0.
+  Code, data and result tables for the paper 'What do negative-price rules ask of renewable
+  generators? Run-length triggers, information at gate closure, and support design in Germany'.
+  The package covers hourly day-ahead prices for the Germany-Luxembourg bidding zone from 2019
+  to 2025 and reproduces: the hours in which each commissioning cohort loses the market premium
+  under its version of the negative-price rule (six-hour, four-hour, declining and per-period
+  rules); installed capacity and affected output by cohort, derived from the
+  Marktstammdatenregister; probabilistic forecasts of whether an hour belongs to a qualifying
+  run of negative prices, using only information available at day-ahead gate closure; the value
+  of a forecast-based limit bid compared with bidding minus the premium, bidding zero and
+  perfect information; and a flexible-load contrast case. Days are German delivery days
+  (Europe/Berlin). Price and forecast data are public, from the Energy-Charts API operated by
+  Fraunhofer ISE under CC BY 4.0.

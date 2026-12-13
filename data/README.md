@@ -21,18 +21,19 @@ Retrieved: **11 August 2026**. Exact timestamps and per-series lengths are in
 | `raw/fc_wind_onshore.parquet` | day-ahead onshore wind forecast | predictor |
 | `raw/fc_wind_offshore.parquet` | day-ahead offshore wind forecast | predictor |
 | `raw/fc_load.parquet` | day-ahead load forecast | predictor |
-| `raw/actuals_de.parquet` | realised generation | **not a predictor.** Used once, as the deliberate oracle in the leakage audit of Section 6.3, test T3 |
+| `raw/actuals_de.parquet` | realised generation | **not a predictor.** Used once, as the deliberate oracle in the leakage audit of Appendix H.1, test T3 |
 
 The four forecast series are retrieved with the API's `day-ahead` forecast type, which is a
-distinct vintage from the intraday and current revisions of the same quantities. Section 6.3 of
+distinct vintage from the intraday and current revisions of the same quantities. Appendix H.1 of
 the paper reports the tests establishing that it behaves as an ex-ante forecast rather than a
 relabelled outturn.
 
 ## Frequency
 
 The price series is mixed-frequency: the German market moved from hourly to quarter-hourly
-day-ahead products during the sample. All series are converted to UTC and aggregated to hourly
-means. This matches the statute: under § 100(45) EEG an hour counts as negative for the
+day-ahead products during the sample. Files are stored with UTC timestamps. The code aggregates
+each series to hourly means and converts the index to Europe/Berlin; all daily quantities refer to
+German delivery days. This matches the statute: under § 100(45) EEG an hour counts as negative for the
 run-length regimes if the mean of its four quarter-hourly prices is negative.
 
 ## Reproducibility caveat

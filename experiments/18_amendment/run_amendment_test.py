@@ -48,7 +48,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from src.features import load_hourly  # noqa: E402
 
 OUT = PROJECT_ROOT / "outputs" / "tables"
-AMEND = pd.Timestamp("2025-02-25", tz="UTC")
+AMEND = pd.Timestamp("2025-02-25", tz="Europe/Berlin")
 
 d = load_hourly()
 act = pd.read_parquet(PROJECT_ROOT / "data" / "raw" / "actuals_de.parquet")
@@ -64,7 +64,7 @@ df["post"] = df.index >= AMEND
 
 # the comparison is confined to 2024-2025, so that the pre period is the closest available
 # regime rather than the whole sample
-w = df[df.index >= pd.Timestamp("2024-01-01", tz="UTC")]
+w = df[df.index >= pd.Timestamp("2024-01-01", tz="Europe/Berlin")]
 
 rows = []
 for post in (False, True):

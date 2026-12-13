@@ -178,12 +178,28 @@ def fit_block(fn, X, y_all, tr_mask, te_mask, recal: str, frame, test_year, min_
         if not blk.any():
             continue
         cutoff = pd.Timestamp(year=test_year, month=mo, day=1, tz=frame.index.tz)
-        tr = np.asarray(frame.index < cutoff) & (tr_mask | te_mask)
-        if window_days is not None:
-            start = cutoff - pd.Timedelta(days=window_days)
-            tr &= np.asarray(frame.index >= start)
+
+        def window(c):
+            m = np.asarray(frame.index < c) & (tr_mask | te_mask)
+            if window_days is not None:
+                m &= np.asarray(frame.index >= c - pd.Timedelta(days=window_days))
+            return m
+
+        tr = window(cutoff)
         if tr.sum() < min_train or y_all[tr].sum() < 20:
-            continue
+            # A0 revision: a month whose window fails the rule keeps the most recent model
+            # fitted before it (same window, same seed, so the same fit) instead of no forecast.
+            n_pos = int(y_all[tr].sum())
+            for k in range(1, 25):
+                c_k = cutoff - pd.DateOffset(months=k)
+                tr = window(c_k)
+                if tr.sum() >= min_train and y_all[tr].sum() >= 20:
+                    print(f"    CARRY-FORWARD {y_all.name} {test_year}-{mo:02d}: reusing model "
+                          f"fitted at {c_k.date()} (window of {cutoff.date()} had {n_pos} "
+                          f"positives)", flush=True)
+                    break
+            else:
+                continue
         sub = te_mask.copy()
         sub[te_mask] = blk
         out[blk] = fn(X[tr].to_numpy(), y_all[tr].to_numpy(), X[sub].to_numpy())

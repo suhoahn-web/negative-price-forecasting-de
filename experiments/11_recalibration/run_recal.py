@@ -96,7 +96,16 @@ def evaluate(frame, target, level, freq: str) -> list:
                     cutoff = pd.Timestamp(year=ty, month=mo, day=1, tz=frame.index.tz)
                     tr = (frame.index < cutoff) & complete
                     if tr.sum() < min_train or y_all[tr].sum() < 20:
-                        continue
+                        # A0 revision: reuse the most recent model fitted before this month.
+                        for k in range(1, 25):
+                            c_k = cutoff - pd.DateOffset(months=k)
+                            tr = (frame.index < c_k) & complete
+                            if tr.sum() >= min_train and y_all[tr].sum() >= 20:
+                                print(f"    CARRY-FORWARD {target} {mname} {ty}-{mo:02d}: "
+                                      f"reusing model fitted at {c_k.date()}", flush=True)
+                                break
+                        else:
+                            continue
                     pred[blk] = fn(X[tr].to_numpy(), y_all[tr].to_numpy(),
                                    X[blk].to_numpy())
             fit_s = time.perf_counter() - t0

@@ -1,6 +1,7 @@
 # Intermediate per-observation predictions: large and fully regenerable by steps 4-6 of the
 # reproduction order in README.md
 outputs/preds/
+outputs/preds_loadonly/
 
 # Python
 __pycache__/
@@ -13,3 +14,13 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local run helpers, logs and databases (v2.0.0)
+*.bak
+*.bat
+resume_*.py
+autoresume_guard.py
+*.log
+*.db
+*.sqlite
+*.pyc

@@ -48,7 +48,9 @@ def load_data(freq: str = "h") -> pd.DataFrame:
             s = s[~s.index.duplicated(keep="first")].resample(freq).mean()
             frames[f"{pt}_fc"] = s
     df = pd.DataFrame(frames).sort_index()
-    return df[df["price"].notna()]
+    df = df[df["price"].notna()]
+    df.index = df.index.tz_convert("Europe/Berlin")
+    return df
 
 
 def build_features(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:

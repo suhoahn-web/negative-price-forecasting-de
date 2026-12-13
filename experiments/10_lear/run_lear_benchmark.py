@@ -76,6 +76,23 @@ def load_lear_class():
     spec = importlib.util.spec_from_file_location("eft_lear", p)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+
+    # A0 revision. scikit-learn >= 1.1 refuses LassoLarsIC when n_samples <= n_features
+    # unless a noise variance is supplied, so the 56- and 84-day windows (about 49 and 77
+    # training days against 247 LEAR features) raised and were silently left empty.
+    # epftoolbox was written for scikit-learn < 1.1, whose information criterion was
+    # RSS / var(y) + K * df. Supplying noise_variance = var(y) gives the same argmin under
+    # the current formula (the extra n*log(2*pi*sigma^2) term is constant along the path).
+    # Applied only where the new check would fail, so the 364- and 728-day fits are unchanged.
+    base = mod.LassoLarsIC
+
+    class _LassoLarsICSmallN(base):
+        def fit(self, X, y, copy_X=None):
+            if self.noise_variance is None and X.shape[0] <= X.shape[1] + self.fit_intercept:
+                self.noise_variance = float(np.var(y))
+            return super().fit(X, y, copy_X=copy_X)
+
+    mod.LassoLarsIC = _LassoLarsICSmallN
     return mod.LEAR
 
 
